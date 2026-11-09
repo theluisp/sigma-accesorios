@@ -100,7 +100,8 @@ class HomeController extends AbstractController
      * que se ve PRIMERO sea siempre la promo del mes vigente — esa es
      * banner-3.png, que ya trae su propio texto/CTA dibujado en la
      * imagen, por eso sin overlay. Actualizada a la Promo de El Buen Fin
-     * (15% de descuento en toda la tienda, 16-27 nov 2026) en nov 2026 —
+     * (15% de descuento en toda la tienda, 9-16 nov 2026 — corregida el
+     * mismo nov 2026, la imagen original traía mal la fecha: "16-27") —
      * antes tenía la de Octubre.
      * banner-1.png (foto de producto lisa, con overlay "Encuentra el
      * accesorio perfecto" + botón) se queda en la última posición, sin
