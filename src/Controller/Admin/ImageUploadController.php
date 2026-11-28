@@ -34,9 +34,16 @@ final class ImageUploadController extends AbstractController
 
         // Los que no tienen imagen primero, para priorizar el trabajo
         // pendiente. Entre esos, de mayor a menor según orden de inserción
-        // (creadoEn DESC — el más recién agregado al catálogo arriba, pedido
-        // explícito del usuario, nov 2026). Los que ya tienen imagen se
-        // quedan en su orden original (alfabético, de findAllConRelaciones()).
+        // (pedido explícito del usuario, nov 2026) — se usa el id
+        // autoincremental, NO creadoEn: creado_en es DATETIME (precisión de
+        // un segundo) y el sync suele crear varios productos en la misma
+        // corrida, así que muchos quedan con el mismo segundo exacto;
+        // usort es estable, así que esos "empates" caían de vuelta al orden
+        // alfabético original y parecía que no se habían reordenado. El id
+        // nunca empata — crece siempre en el mismo orden en que se
+        // insertaron las filas, con o sin el mismo segundo. Los que ya
+        // tienen imagen se quedan en su orden original (alfabético, de
+        // findAllConRelaciones()).
         usort($productos, static function ($a, $b): int {
             $aSinImagen = $a->getImagen() === null;
             $bSinImagen = $b->getImagen() === null;
@@ -46,7 +53,7 @@ final class ImageUploadController extends AbstractController
             }
 
             if ($aSinImagen) {
-                return $b->getCreadoEn() <=> $a->getCreadoEn();
+                return $b->getId() <=> $a->getId();
             }
 
             return 0;
