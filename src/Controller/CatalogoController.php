@@ -6,6 +6,7 @@ use App\Entity\Producto;
 use App\Repository\ProductoRepository;
 use App\Service\Catalog\MarcaCatalog;
 use App\Service\Catalog\ProductCategorizer;
+use App\Service\Seo\ProductoJsonLd;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -71,7 +72,7 @@ final class CatalogoController extends AbstractController
     ];
 
     #[Route('/catalogo', name: 'catalogo', methods: ['GET'])]
-    public function index(Request $request, ProductoRepository $productoRepository, ProductCategorizer $categorizer, MarcaCatalog $marcaCatalog): Response
+    public function index(Request $request, ProductoRepository $productoRepository, ProductCategorizer $categorizer, MarcaCatalog $marcaCatalog, ProductoJsonLd $productoJsonLd): Response
     {
         $texto = trim((string) $request->query->get('q', ''));
         $categoriaSeleccionada = (string) $request->query->get('categoria', '');
@@ -166,6 +167,8 @@ final class CatalogoController extends AbstractController
             default => 'Explora todo el catálogo: fundas, cargadores, audífonos, soportes y más accesorios para celular en Puebla. Recoge en sucursal o pide a domicilio.',
         };
 
+        $canonicalUrl = $this->construirCanonicalUrl($categoriaSeleccionada, $pagina);
+
         return $this->render('catalogo/index.html.twig', [
             'productos' => $productosPagina,
             'texto' => $texto,
@@ -173,7 +176,7 @@ final class CatalogoController extends AbstractController
             'categoriaLabel' => $categoriaLabel,
             'metaTitulo' => $metaTitulo,
             'metaDescripcion' => $metaDescripcion,
-            'canonicalUrl' => $this->construirCanonicalUrl($categoriaSeleccionada, $pagina),
+            'canonicalUrl' => $canonicalUrl,
             'categorias' => $categorizer->todas(),
             'conteoPorCategoria' => $conteoPorCategoria,
             'conteoOfertas' => $conteoOfertas,
@@ -186,6 +189,7 @@ final class CatalogoController extends AbstractController
             'totalPaginas' => $totalPaginas,
             'rangoPaginas' => $this->calcularRangoPaginas($pagina, $totalPaginas),
             'jsonLdBreadcrumb' => $this->construirBreadcrumbJsonLd($categoriaLabel),
+            'jsonLdProductos' => $productoJsonLd->comoJson($productosPagina, $request->getSchemeAndHttpHost(), $canonicalUrl),
         ]);
     }
 

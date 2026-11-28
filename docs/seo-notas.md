@@ -69,6 +69,26 @@ cuenta de Google del negocio (ver más abajo).
   página (no solo en datos estructurados) — coincidencia entre lo que ve
   el usuario y lo que dice el JSON-LD es una señal que Google valora.
 
+**Capa 4.5 (oct 2026 — "otro poco de SEO"):** canónica del Catálogo
+(`CatalogoController::construirCanonicalUrl()`): antes `base.html.twig`
+usaba `app.request.uri` tal cual como canónica, así que cada búsqueda de
+texto distinta (`?q=`) generaba su propia URL canónica — contenido casi
+duplicado indexándose sin fin. Ahora la canónica siempre quita `q` (apunta
+al filtro de categoría "limpio") pero conserva `pagina` cuando es mayor a
+1, para que cada página de resultados de una categoría se siga indexando
+por separado.
+
+**Capa 5 (nov 2026 — "aplicale otra capa de seo"):** `ItemList`/`Product`/`Offer`
+JSON-LD en el Catálogo (`App\Service\Seo\ProductoJsonLd`), con los
+productos que de verdad se ven en la página actual — precio, moneda
+(MXN), disponibilidad (`InStock`/`OutOfStock`) e imagen. Le da a Google
+base para resultados enriquecidos de producto (precio, "en existencia")
+en vez de solo título/descripción genéricos. Cada `Offer` usa como `url`
+la del Catálogo (no una propia del producto — sigue sin haber página
+individual por producto, mismo criterio que el sitemap de imágenes).
+NUNCA incluye `aggregateRating`/`review` — no hay reseñas reales en el
+sitio y no se inventan.
+
 ## Otras capas futuras no empezadas
 
 - Páginas individuales por producto (URL propia en vez del modal actual)

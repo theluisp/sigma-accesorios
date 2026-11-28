@@ -6,10 +6,17 @@
 {% block canonicalUrl %}{{ canonicalUrl }}{% endblock %}
 
 {# BreadcrumbList JSON-LD (SEO, sep 2026): Inicio > Catálogo [> categoría
-   activa] — ver CatalogoController::construirBreadcrumbJsonLd(). #}
+   activa] — ver CatalogoController::construirBreadcrumbJsonLd().
+
+   ItemList/Product/Offer JSON-LD (SEO, nov 2026 — "otra capa de seo"):
+   describe los productos que de verdad se ven en esta página (precio,
+   disponibilidad, imagen) — ver App\Service\Seo\ProductoJsonLd. #}
 {% block jsonLd %}
     {% if jsonLdBreadcrumb %}
         <script type="application/ld+json">{{ jsonLdBreadcrumb|raw }}</script>
+    {% endif %}
+    {% if jsonLdProductos %}
+        <script type="application/ld+json">{{ jsonLdProductos|raw }}</script>
     {% endif %}
 {% endblock %}
 
