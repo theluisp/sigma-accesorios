@@ -32,8 +32,25 @@ final class ImageUploadController extends AbstractController
     {
         $productos = $this->productoRepository->findAllConRelaciones();
 
-        // Los que no tienen imagen primero, para priorizar el trabajo pendiente.
-        usort($productos, static fn ($a, $b) => ($a->getImagen() !== null) <=> ($b->getImagen() !== null));
+        // Los que no tienen imagen primero, para priorizar el trabajo
+        // pendiente. Entre esos, de mayor a menor según orden de inserción
+        // (creadoEn DESC — el más recién agregado al catálogo arriba, pedido
+        // explícito del usuario, nov 2026). Los que ya tienen imagen se
+        // quedan en su orden original (alfabético, de findAllConRelaciones()).
+        usort($productos, static function ($a, $b): int {
+            $aSinImagen = $a->getImagen() === null;
+            $bSinImagen = $b->getImagen() === null;
+
+            if ($aSinImagen !== $bSinImagen) {
+                return $aSinImagen ? -1 : 1;
+            }
+
+            if ($aSinImagen) {
+                return $b->getCreadoEn() <=> $a->getCreadoEn();
+            }
+
+            return 0;
+        });
 
         return $this->render('admin/images/index.html.twig', [
             'productos' => $productos,
