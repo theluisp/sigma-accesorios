@@ -396,6 +396,34 @@ body {
     height: 18px;
 }
 
+/* Animación de "pulso" (crece/encoge) en el botón de Puntos de entrega —
+   pedido explícito del usuario, nov 2026: "ponle una animacion que se haga
+   grande y pequeño en mobile para que lo vean mas facil y den clic ahi".
+   Solo en mobile (igual que el resto de breakpoints "mobile" del sitio,
+   max-width: 640px) — en escritorio el botón ya es bien visible y una
+   animación continua ahí se sentiría fuera de lugar. Respeta
+   prefers-reduced-motion para quien prefiera menos movimiento en pantalla. */
+@keyframes puntos-entrega-pulso {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.06);
+    }
+}
+
+@media (max-width: 640px) {
+    .home-puntos-entrega__btn {
+        animation: puntos-entrega-pulso 1.6s ease-in-out infinite;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-puntos-entrega__btn {
+        animation: none;
+    }
+}
+
 /* En pantallas chicas el texto completo no cabe cómodo en una sola línea
    junto al ícono — se permite partir en dos renglones (en vez de recortar
    con ellipsis) para que siga siendo legible sin agrandar demasiado el
